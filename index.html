@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Accolink Chobe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-black text-white font-sans">
+    <div class="max-w-md mx-auto p-5">
+        <h1 class="text-orange-500 font-bold text-2xl mb-6">❮ ACCOLINK</h1>
+        
+        <div id="lodges" class="space-y-6">
+            <p class="text-gray-500 text-center">Loading Chobe Guest Houses...</p>
+        </div>
+    </div>
+
+    <script>
+        // KEEP THE SINGLE QUOTES ' ' AROUND YOUR KEYS!
+        const _URL = 'https://vmctxpfqlwqhcdwiqkpg.supabase.co'; 
+        const _KEY = 'sb_publishable_DKgc7fLhpguRjq_xac86hw_F7MzhEjm';
+
+        const supabaseClient = supabase.createClient(_URL, _KEY);
+
+        async function loadData() {
+            const { data, error } = await supabaseClient.from('accommodations').select('*');
+            const container = document.getElementById('lodges');
+            
+            if (error) {
+                container.innerHTML = "Error connecting to database.";
+                return;
+            }
+
+            container.innerHTML = ''; 
+            data.forEach(lodge => {
+                container.innerHTML += `
+                    <div class="bg-gray-900 rounded-2xl overflow-hidden border border-gray-800 shadow-lg">
+                        <img src="${lodge.image_url}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h2 class="font-bold text-lg uppercase">${lodge.name}</h2>
+                            <p class="text-orange-500 font-bold text-xl">P${lodge.price} / NIGHT</p>
+                            <button onclick="window.location.href='https://wa.me/${lodge.whatsapp}'" 
+                                    class="w-full bg-orange-500 text-white font-bold py-3 rounded-xl mt-4">
+                                VIEW DETAILS & BOOK
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        loadData();
+    </script>
+</body>
+</html>
